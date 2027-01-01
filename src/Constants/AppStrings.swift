@@ -2,7 +2,7 @@ import Foundation
 
 /// Centralized user-facing prompts, labels, and status messages.
 public enum AppStrings {
-    public static let welcomeTitle = "Ansii — Terminal ASCII Banner Generator"
+    public static let welcomeTitle = "Ansii | Terminal ASCII Banner Generator"
     public static let wordPrompt = "Enter a word or phrase: "
     public static let emptyWordError = "Input cannot be empty. Please type at least one character."
     public static let colorMenuHeader = "Select a banner color:"

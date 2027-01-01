@@ -5,6 +5,7 @@ public enum TerminalConstants {
     public static let escapePrefix = "\u{001B}["
     public static let escapeSuffix = "m"
     public static let resetCode = "\u{001B}[0m"
+    public static let boldCode = "\u{001B}[1m"
     public static let trueColorPrefix = "38;2;"
     public static let ansiSemicolon = ";"
     public static let sectionBlankLineCount = 1

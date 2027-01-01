@@ -23,7 +23,7 @@ public struct AppCoordinator: Sendable {
 
     /// Executes the full interactive CLI session from welcome to exit.
     public func run() {
-        printer.printSpacedSection(AppStrings.welcomeTitle, color: .cyan)
+        printer.printSpacedSection(AppStrings.welcomeTitle, color: .cyan, bold: true)
 
         guard let word = promptForRenderableWord() else {
             return

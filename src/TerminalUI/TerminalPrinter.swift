@@ -18,8 +18,8 @@ public struct TerminalPrinter: Sendable {
     }
 
     /// Prints a single line of text wrapped in the specified ANSI color.
-    public func printColoredLine(_ text: String, color: BannerColor) {
-        Swift.print(styled(text, color: color))
+    public func printColoredLine(_ text: String, color: BannerColor, bold: Bool = false) {
+        Swift.print(styled(text, color: color, bold: bold))
     }
 
     /// Prints an inline prompt without a trailing newline and flushes stdout.
@@ -29,10 +29,14 @@ public struct TerminalPrinter: Sendable {
     }
 
     /// Prints a line framed with one blank line above and one blank line below.
-    public func printSpacedSection(_ text: String, color: BannerColor? = nil) {
+    public func printSpacedSection(
+        _ text: String,
+        color: BannerColor? = nil,
+        bold: Bool = false
+    ) {
         printBlankLine()
         if let color {
-            printColoredLine(text, color: color)
+            printColoredLine(text, color: color, bold: bold)
         } else {
             printLine(text)
         }
@@ -40,7 +44,8 @@ public struct TerminalPrinter: Sendable {
     }
 
     /// Wraps text with the given `BannerColor` ANSI code and reset token.
-    public func styled(_ text: String, color: BannerColor) -> String {
-        color.ansiCode + text + TerminalConstants.resetCode
+    public func styled(_ text: String, color: BannerColor, bold: Bool = false) -> String {
+        let boldPrefix = bold ? TerminalConstants.boldCode : TerminalConstants.emptyString
+        return boldPrefix + color.ansiCode + text + TerminalConstants.resetCode
     }
 }
