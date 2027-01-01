@@ -1,0 +1,25 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+
+# Xcode & IDE
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+*.xcuserdata
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Build & temporary artifacts
+*.o
+*.dSYM
+*.log
+*.tmp
