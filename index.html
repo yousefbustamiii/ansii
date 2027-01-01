@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ansii — Terminal ASCII Banner Generator</title>
-  <meta name="description" content="Zero-dependency Swift CLI for colored 6-row ANSI Shadow ASCII banners with 18 preset colors and custom HEX TrueColor support.">
+  <meta name="description" content="Zero-dependency Swift CLI for colored 6-row ANSI Shadow ASCII banners with 18 preset colors.">
   <style>
     :root {
       --bg: #0a0a0c;
@@ -169,23 +169,6 @@
       border-color: rgba(255, 255, 255, 0.65);
     }
 
-    .hex-input {
-      width: 78px;
-      height: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 0 6px;
-      outline: none;
-    }
-
-    .hex-input:focus {
-      border-color: #52525b;
-    }
-
     footer {
       display: flex;
       align-items: center;
@@ -231,7 +214,7 @@
 
     <p class="tagline">
       Zero-dependency Swift CLI for colored 6-row ANSI Shadow banners.<br>
-      18 preset colors, custom HEX TrueColor, clean clipboard copy.
+      18 preset colors, clean clipboard copy.
     </p>
 
     <div class="install-box">
@@ -239,9 +222,7 @@
       <button class="copy-btn" id="copyBtn" type="button">Copy</button>
     </div>
 
-    <div class="palette" id="palette" aria-label="Preview banner colors">
-      <input class="hex-input" id="hexInput" type="text" maxlength="7" value="#38bdf8" spellcheck="false" aria-label="Custom HEX color">
-    </div>
+    <div class="palette" id="palette" aria-label="Preview banner colors"></div>
 
     <footer>
       <a href="https://github.com/yousefbustamiii/ansii" target="_blank" rel="noreferrer">GitHub</a>
@@ -254,7 +235,6 @@
 
   <script>
     const heroArt = document.getElementById("heroArt");
-    const hexInput = document.getElementById("hexInput");
     const palette = document.getElementById("palette");
     const copyBtn = document.getElementById("copyBtn");
     const cmdText = document.getElementById("cmdText");
@@ -271,7 +251,6 @@
 
     function setHeroColor(hex) {
       heroArt.style.color = hex;
-      hexInput.value = hex;
     }
 
     colors.forEach(([name, hex]) => {
@@ -281,15 +260,7 @@
       btn.title = name;
       btn.style.background = hex;
       btn.addEventListener("click", () => setHeroColor(hex));
-      palette.insertBefore(btn, hexInput);
-    });
-
-    hexInput.addEventListener("input", () => {
-      const raw = hexInput.value.trim();
-      const val = raw.startsWith("#") ? raw : "#" + raw;
-      if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
-        heroArt.style.color = val;
-      }
+      palette.appendChild(btn);
     });
 
     copyBtn.addEventListener("click", async () => {
