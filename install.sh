@@ -10,7 +10,7 @@ readonly RESET="\033[0m"
 # Installation constants
 readonly BIN_NAME="ansii"
 readonly SITE_URL="https://ansii.is-a.dev"
-readonly GITHUB_USER="YOUR_USERNAME"
+readonly GITHUB_USER="yousefbustamiii"
 readonly BINARY_URL="https://github.com/${GITHUB_USER}/${BIN_NAME}/releases/latest/download/${BIN_NAME}"
 readonly GLOBAL_BIN_DIR="/usr/local/bin"
 readonly TARGET_PATH="${GLOBAL_BIN_DIR}/${BIN_NAME}"
