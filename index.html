@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ansii — Terminal ASCII Banner Generator</title>
+  <meta name="description" content="Zero-dependency Swift CLI for colored 6-row ANSI Shadow ASCII banners with 18 preset colors and custom HEX TrueColor support.">
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #111115;
+      --border: #23232a;
+      --text: #e6e6eb;
+      --muted: #84848f;
+      --accent: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-banner {
+      position: absolute;
+      white-space: pre;
+      font-size: 9px;
+      line-height: 1.08;
+      opacity: 0.055;
+      color: #a1a1aa;
+      user-select: none;
+      will-change: transform;
+      animation: drift var(--dur, 38s) linear infinite alternate;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+      }
+      to {
+        transform: translate3d(var(--dx, 32px), var(--dy, -22px), 0) rotate(calc(var(--rot, 0deg) + var(--drot, 3deg)));
+      }
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      gap: 32px;
+    }
+
+    .hero-art {
+      font-size: clamp(9px, 2.2vw, 18px);
+      line-height: 1.08;
+      color: var(--accent);
+      white-space: pre;
+      transition: color 180ms ease;
+      text-align: left;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.02em;
+      max-width: 520px;
+      line-height: 1.6;
+    }
+
+    .install-box {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .install-cmd {
+      font-size: 13px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .install-cmd::-webkit-scrollbar {
+      display: none;
+    }
+
+    .prompt {
+      color: var(--muted);
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: #3f3f4a;
+    }
+
+    .copy-btn.copied {
+      color: #4ade80;
+      border-color: #22543d;
+    }
+
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 540px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.18);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .hex-input {
+      width: 78px;
+      height: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 0 6px;
+      outline: none;
+    }
+
+    .hex-input:focus {
+      border-color: #52525b;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    .sep {
+      color: #2e2e36;
+      user-select: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-banner {
+        animation: none;
+        transform: rotate(var(--rot, 0deg));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" id="ambient" aria-hidden="true"></div>
+
+  <main>
+    <pre class="hero-art" id="heroArt"> █████╗ ███╗   ██╗███████╗██╗██╗
+██╔══██╗████╗  ██║██╔════╝██║██║
+███████║██╔██╗ ██║███████╗██║██║
+██╔══██║██║╚██╗██║╚════██║██║██║
+██║  ██║██║ ╚████║███████║██║██║
+╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝╚═╝</pre>
+
+    <p class="tagline">
+      Zero-dependency Swift CLI for colored 6-row ANSI Shadow banners.<br>
+      18 preset colors, custom HEX TrueColor, clean clipboard copy.
+    </p>
+
+    <div class="install-box">
+      <div class="install-cmd"><span class="prompt">$</span><span id="cmdText">curl -fsSL https://ansii.is-a.dev/install.sh | bash</span></div>
+      <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+    </div>
+
+    <div class="palette" id="palette" aria-label="Preview banner colors">
+      <input class="hex-input" id="hexInput" type="text" maxlength="7" value="#38bdf8" spellcheck="false" aria-label="Custom HEX color">
+    </div>
+
+    <footer>
+      <a href="https://github.com/yousefbustamiii/ansii" target="_blank" rel="noreferrer">GitHub</a>
+      <span class="sep">/</span>
+      <a href="https://github.com/yousefbustamiii/ansii/releases/latest" target="_blank" rel="noreferrer">Releases</a>
+      <span class="sep">/</span>
+      <a href="./install.sh">install.sh</a>
+    </footer>
+  </main>
+
+  <script>
+    const heroArt = document.getElementById("heroArt");
+    const hexInput = document.getElementById("hexInput");
+    const palette = document.getElementById("palette");
+    const copyBtn = document.getElementById("copyBtn");
+    const cmdText = document.getElementById("cmdText");
+    const ambient = document.getElementById("ambient");
+
+    const colors = [
+      ["Red", "#ff5f56"], ["Coral", "#ff5f5f"], ["Orange", "#ff8700"],
+      ["Gold", "#ffd700"], ["Yellow", "#ffef5c"], ["Lime", "#87ff00"],
+      ["Green", "#50fa7b"], ["Emerald", "#00ff87"], ["Teal", "#00d7d7"],
+      ["Cyan", "#38bdf8"], ["Sky", "#87d7ff"], ["Blue", "#5f87ff"],
+      ["Indigo", "#5f5fff"], ["Violet", "#af5fff"], ["Purple", "#8700ff"],
+      ["Magenta", "#ff79c6"], ["Pink", "#ff87ff"], ["White", "#f4f4f5"]
+    ];
+
+    function setHeroColor(hex) {
+      heroArt.style.color = hex;
+      hexInput.value = hex;
+    }
+
+    colors.forEach(([name, hex]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch";
+      btn.title = name;
+      btn.style.background = hex;
+      btn.addEventListener("click", () => setHeroColor(hex));
+      palette.insertBefore(btn, hexInput);
+    });
+
+    hexInput.addEventListener("input", () => {
+      const raw = hexInput.value.trim();
+      const val = raw.startsWith("#") ? raw : "#" + raw;
+      if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
+        heroArt.style.color = val;
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmdText.textContent);
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("copied");
+        }, 1600);
+      } catch {
+        copyBtn.textContent = "Failed";
+      }
+    });
+
+    const bgArt = [
+` █████╗ ███╗   ██╗███████╗██╗██╗
+██╔══██╗████╗  ██║██╔════╝██║██║
+███████║██╔██╗ ██║███████╗██║██║
+██╔══██║██║╚██╗██║╚════██║██║██║
+██║  ██║██║ ╚████║███████║██║██║
+╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝╚═╝`,
+
+` ██████╗██╗      ██╗
+██╔════╝██║      ██║
+██║     ██║      ██║
+██║     ██║      ██║
+╚██████╗███████╗ ██║
+ ╚═════╝╚══════╝ ╚═╝`,
+
+`██╗  ██╗███████╗██╗  ██╗
+██║  ██║██╔════╝╚██╗██╔╝
+███████║█████╗   ╚███╔╝
+██╔══██║██╔══╝   ██╔██╗
+██║  ██║███████╗██╔╝ ██╗
+╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝`,
+
+` ██████╗ ██████╗ ██████╗ ███████╗
+██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║     ██║   ██║██║  ██║█████╗
+██║     ██║   ██║██║  ██║██╔══╝
+╚██████╗╚██████╔╝██████╔╝███████╗
+ ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝`,
+
+`███████╗██╗    ██╗██╗███████╗████████╗
+██╔════╝██║    ██║██║██╔════╝╚══██╔══╝
+███████╗██║ █╗ ██║██║█████╗     ██║
+╚════██║██║███╗██║██║██╔══╝     ██║
+███████║╚███╔███╔╝██║██║        ██║
+╚══════╝ ╚══╝╚══╝ ╚═╝╚═╝        ╚═╝`,
+
+`████████╗████████╗██╗   ██╗
+╚══██╔══╝╚══██╔══╝╚██╗ ██╔╝
+   ██║      ██║    ╚████╔╝
+   ██║      ██║     ╚██╔╝
+   ██║      ██║      ██║
+   ╚═╝      ╚═╝      ╚═╝`
+    ];
+
+    const placements = [
+      { top: "6%",  left: "3%",  rot: -14, dx: 28,  dy: 18,  drot: 4,  dur: 34, color: "#38bdf8" },
+      { top: "10%", right: "2%", rot: 11,  dx: -26, dy: 20,  drot: -3, dur: 40, color: "#ff8700" },
+      { top: "38%", left: "-4%", rot: 7,   dx: 36,  dy: -16, drot: -4, dur: 44, color: "#50fa7b" },
+      { top: "44%", right: "-3%",rot: -9,  dx: -32, dy: -18, drot: 5,  dur: 38, color: "#ff79c6" },
+      { bottom: "8%", left: "5%",  rot: -6,  dx: 24,  dy: -24, drot: 3,  dur: 42, color: "#af5fff" },
+      { bottom: "6%", right: "6%", rot: 13,  dx: -28, dy: -20, drot: -4, dur: 36, color: "#ffd700" }
+    ];
+
+    placements.forEach((p, idx) => {
+      const el = document.createElement("pre");
+      el.className = "bg-banner";
+      el.textContent = bgArt[idx % bgArt.length];
+      el.style.color = p.color;
+      if (p.top) el.style.top = p.top;
+      if (p.bottom) el.style.bottom = p.bottom;
+      if (p.left) el.style.left = p.left;
+      if (p.right) el.style.right = p.right;
+      el.style.setProperty("--rot", p.rot + "deg");
+      el.style.setProperty("--dx", p.dx + "px");
+      el.style.setProperty("--dy", p.dy + "px");
+      el.style.setProperty("--drot", p.drot + "deg");
+      el.style.setProperty("--dur", p.dur + "s");
+      ambient.appendChild(el);
+    });
+  </script>
+</body>
+</html>
