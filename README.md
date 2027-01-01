@@ -1,4 +1,8 @@
-# ansii
+<p align="center">
+  <img src="./assets/banner.svg" alt="Ansii ASCII banner in cyan">
+</p>
+
+[![Ansii terminal screenshot](https://i.postimg.cc/SxG7nXMJ/Screenshot-2027-01-01-at-19-00-54.png)](https://postimg.cc/SnJz5xVh)
 
 **A small terminal tool for turning words into colored ASCII banners.**
 
@@ -28,17 +32,13 @@ ansii
 Enter a word or phrase, choose a color, and Ansii prints the banner. It asks
 before copying the plain banner to your clipboard.
 
-```text
-Your text
-    |
-    v
-[ Choose a color ]
-    |
-    v
-Six-row ASCII banner
-    |
-    v
-[ Optional clipboard copy ]
+```mermaid
+flowchart TD
+    A[Enter text] --> B[Choose a color]
+    B --> C[Render ASCII banner]
+    C --> D{Copy to clipboard?}
+    D -->|Yes| E[Copy banner]
+    D -->|No| F[Finish]
 ```
 
 ## Requirements
