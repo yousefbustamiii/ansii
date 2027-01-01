@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="./assets/banner.svg" alt="Ansii ASCII banner in cyan">
-</p>
+![Ansii ASCII banner in cyan](./assets/banner.svg)
 
 [![Ansii terminal screenshot](https://i.postimg.cc/SxG7nXMJ/Screenshot-2027-01-01-at-19-00-54.png)](https://postimg.cc/SnJz5xVh)
 
